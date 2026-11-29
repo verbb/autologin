@@ -7,6 +7,9 @@ use verbb\autologin\models\Settings;
 use Craft;
 use craft\base\Component;
 use craft\helpers\UrlHelper;
+use craft\web\Request;
+
+use yii\validators\IpValidator;
 
 class Service extends Component
 {
@@ -55,9 +58,9 @@ class Service extends Component
             return false;
         }
 
-        // Match against the direct connection address, because `getUserIP()` trusts headers such as
-        // `Client-IP` and `X-Forwarded-For` that any visitor can send.
-        $currentIp = $request->getRemoteIP();
+        // Don't use `getUserIP()`, because it trusts headers such as `Client-IP` and `X-Forwarded-For`
+        // that any visitor can send.
+        $currentIp = $this->_getClientIp($request);
         $currentAuthUser = $request->getAuthUser();
 
         if ($currentAuthUser && !empty($settings->basicAuth)) {
@@ -80,6 +83,79 @@ class Service extends Component
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Returns the direct connection address, or the visitor address from `X-Forwarded-For` when the direct
+     * connection comes from a concrete `trustedHosts` proxy range. Craft's default `any` isn't treated as a
+     * proxy range, because it would let any visitor choose their own address.
+     */
+    private function _getClientIp(Request $request): ?string
+    {
+        $remoteIp = $request->getRemoteIP();
+
+        if (!$remoteIp) {
+            return null;
+        }
+
+        $proxyRanges = $this->_getTrustedProxyRanges($request);
+
+        if (!$proxyRanges) {
+            return $remoteIp;
+        }
+
+        $validator = new IpValidator(['ranges' => $proxyRanges]);
+
+        if (!$validator->validate($remoteIp)) {
+            return $remoteIp;
+        }
+
+        $forwardedFor = $request->getHeaders()->get('X-Forwarded-For');
+
+        if (!is_string($forwardedFor)) {
+            return $remoteIp;
+        }
+
+        $ips = preg_split('/\s*,\s*/', trim($forwardedFor), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $clientIp = null;
+
+        // Proxies append to the right, so walk back from there and stop at the first address that isn't
+        // another trusted proxy. Anything further left was sent by the visitor.
+        foreach (array_reverse($ips) as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+                break;
+            }
+
+            $clientIp = $ip;
+
+            if (!$validator->validate($ip)) {
+                break;
+            }
+        }
+
+        return $clientIp ?? $remoteIp;
+    }
+
+    private function _getTrustedProxyRanges(Request $request): array
+    {
+        $ranges = [];
+
+        foreach ($request->trustedHosts as $range => $headers) {
+            if (!is_array($headers)) {
+                $range = $headers;
+                $headers = $request->secureHeaders;
+            }
+
+            if (!is_string($range) || in_array(strtolower(trim($range)), ['*', 'any', '0.0.0.0/0', '::/0'], true)) {
+                continue;
+            }
+
+            if (in_array('x-forwarded-for', array_map('strtolower', $headers), true)) {
+                $ranges[] = $range;
+            }
+        }
+
+        return $ranges;
+    }
 
     private function _matchIp($currentIp): bool|int|string
     {

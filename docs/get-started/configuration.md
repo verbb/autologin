@@ -40,7 +40,9 @@ return [
 ];
 ```
 
-IP addresses are matched against the direct connection address. Autologin ignores forwarding headers such as `X-Forwarded-For`, so a browser can't supply its own address. If Craft runs behind a reverse proxy, the direct connection address is normally the proxy. Don't whitelist that shared address, because every visitor passing through it would match.
+IP addresses are matched against the direct connection address. Autologin never reads `Client-IP`, and reads `X-Forwarded-For` only when the direct connection comes from an address listed in Craft's [`trustedHosts`](https://craftcms.com/docs/4.x/config/general.html#trustedhosts) setting, so a browser can't supply its own address.
+
+If Craft runs behind a reverse proxy, load balancer or CDN, the direct connection address is the proxy. List your proxy's addresses or ranges in `trustedHosts`, or have your web server restore the visitor address (such as nginx `real_ip` or Apache `mod_remoteip`). Craft's default `trustedHosts` value of `any` doesn't count, because it would trust any visitor. Don't whitelist the proxy's own address, because every visitor passing through it would match.
 
 ### Basic Auth
 Return an array with the key as the username you wish to autologin, and the value a Basic HTTP Auth username.
