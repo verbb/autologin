@@ -54,9 +54,9 @@ return [
 ```
 
 ### IP Whitelist
-IP addresses are matched against the visitor's address. Autologin never reads the `Client-IP` header, and only uses `X-Forwarded-For` when the request comes from a trusted proxy, so a browser can't supply its own address.
+IP addresses are matched against the visitor's address. Autologin only uses `X-Forwarded-For` when the request comes from a trusted proxy, so a browser can't supply its own address. It doesn't read `Client-IP` or any other IP header, and Craft's `ipHeaders` setting has no effect.
 
-A trusted proxy is an address listed in Craft's [`trustedHosts`](https://craftcms.com/docs/3.x/config/config-settings.html#trustedhosts) setting. While `trustedHosts` is left at its default, private network and loopback addresses are treated as proxies instead, which covers most load balancers, containers and local proxies. If Craft sits behind a public CDN such as Cloudflare, add the CDN's IP ranges to `trustedHosts`, or have your web server restore the visitor's address (nginx `real_ip`, Apache `mod_remoteip`).
+A trusted proxy is an address listed in Craft's [`trustedHosts`](https://craftcms.com/docs/3.x/config/config-settings.html#trustedhosts) setting. While `trustedHosts` is left at its default, private network and loopback addresses are treated as proxies instead, which covers most load balancers, containers and local proxies. If Craft sits behind a public CDN such as Cloudflare, set `trustedHosts` to list every proxy between the visitor and Craft, or have your web server restore the visitor's address (nginx `real_ip`, Apache `mod_remoteip`). Setting `trustedHosts` replaces the default, so include any load balancer behind the CDN as well as the CDN's ranges, for example `['private', '173.245.48.0/20', ...]`. Leaving a proxy out stops Craft trusting its forwarded headers, which can break HTTPS detection.
 
 Don't whitelist a proxy's own address, because every visitor passing through it would match.
 
@@ -64,7 +64,7 @@ Don't whitelist a proxy's own address, because every visitor passing through it 
 Basic Auth usernames are read from the `REMOTE_USER` value your web server passes to PHP. Autologin doesn't check a Basic Auth password itself, so the web server that runs PHP must require Basic Auth on every request that reaches Craft. Some servers fill `REMOTE_USER` from the browser's own `Authorization` header when they aren't checking the password, so a mapping without server-enforced Basic Auth lets anyone sign in as the mapped user.
 
 - **Apache:** sets `REMOTE_USER` once its Basic Auth has checked the password.
-- **nginx:** the standard `fastcgi_params` file already includes `fastcgi_param REMOTE_USER $remote_user;`. Add it if your config doesn't include that file, and make sure `auth_basic` covers every location that passes requests to PHP.
+- **nginx:** add `fastcgi_param REMOTE_USER $remote_user;` to the location that passes requests to PHP, unless your `fastcgi_params` file already includes it. Some distribution packages include it, but nginx's own file doesn't. Without it, Basic Auth mappings stop working. Make sure `auth_basic` covers every location that passes requests to PHP.
 
 Basic Auth enforced only by a separate proxy or CDN in front of Craft isn't supported, because that username never reaches PHP. Make sure visitors can't reach the Craft server without passing through the server that enforces Basic Auth.
 

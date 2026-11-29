@@ -3,8 +3,8 @@
 ## Unreleased
 
 ### Changed
-- IP whitelist mappings no longer read the `Client-IP` header, and only use `X-Forwarded-For` when the request comes from a trusted proxy. That’s an address in Craft’s `trustedHosts` setting, or a private network or loopback address while `trustedHosts` is left at its default. Sites behind a public CDN such as Cloudflare should add the CDN’s IP ranges to `trustedHosts`.
-- Basic Auth mappings now read the username from the web server’s `REMOTE_USER` value instead of decoding the request’s `Authorization` header. The web server that runs PHP must enforce Basic Auth on every request that reaches Craft. Apache and nginx’s standard `fastcgi_params` already pass `REMOTE_USER`, and Basic Auth enforced only by a separate proxy or CDN is no longer supported.
+- IP whitelist mappings now only use `X-Forwarded-For` when the request comes from a trusted proxy. That’s an address in Craft’s `trustedHosts` setting, or a private network or loopback address while `trustedHosts` is left at its default. `Client-IP` and other IP headers are no longer read, and Craft’s `ipHeaders` setting is no longer used. Sites behind a public CDN such as Cloudflare should set `trustedHosts` to list every proxy between the visitor and Craft, including any load balancer behind the CDN (for example `['private', '173.245.48.0/20', ...]`). Listing only the CDN’s ranges can stop Craft detecting HTTPS.
+- Basic Auth mappings now read the username from the web server’s `REMOTE_USER` value instead of decoding the request’s `Authorization` header. The web server that runs PHP must enforce Basic Auth on every request that reaches Craft. Apache already passes `REMOTE_USER`. nginx sites must add `fastcgi_param REMOTE_USER $remote_user;` to the location that passes requests to PHP, unless their `fastcgi_params` file already includes it, or Basic Auth mappings stop working. Basic Auth enforced only by a separate proxy or CDN is no longer supported.
 
 ### Fixed
 - Fixed two high-severity authentication bypass vulnerabilities.
