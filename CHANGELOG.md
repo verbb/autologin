@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changed
-- IP whitelist mappings now match the direct connection address and ignore forwarding headers such as `X-Forwarded-For`. Sites behind a reverse proxy will see the proxy’s address, so whitelisting visitor IPs there no longer signs them in.
+- IP whitelist mappings no longer read the `Client-IP` header, and only use `X-Forwarded-For` when the request comes from a trusted proxy. That’s an address in Craft’s `trustedHosts` setting, or a private network or loopback address while `trustedHosts` is left at its default. Sites behind a public CDN such as Cloudflare should add the CDN’s IP ranges to `trustedHosts`.
 - Basic Auth mappings now read the username from the server-set `REMOTE_USER` value instead of the request’s `Authorization` header. Your web server must authenticate the request and pass `REMOTE_USER` to PHP.
 
 ### Fixed
