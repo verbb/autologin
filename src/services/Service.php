@@ -55,7 +55,9 @@ class Service extends Component
             return false;
         }
 
-        $currentIp = $request->getUserIP();
+        // Match against the direct connection address, because `getUserIP()` trusts headers such as
+        // `Client-IP` and `X-Forwarded-For` that any visitor can send.
+        $currentIp = $request->getRemoteIP();
         $currentAuthUser = $request->getAuthUser();
 
         if ($currentAuthUser && !empty($settings->basicAuth)) {

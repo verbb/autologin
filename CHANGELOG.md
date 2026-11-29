@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- IP whitelist mappings now match the direct connection address and ignore forwarding headers such as `X-Forwarded-For`. Sites behind a reverse proxy will see the proxy’s address, so whitelisting visitor IPs there no longer signs them in.
+
+### Fixed
+- Fixed a high-severity authentication bypass vulnerability.
+
 ## 3.0.1 - 2025-07-18
 
 ### Changed

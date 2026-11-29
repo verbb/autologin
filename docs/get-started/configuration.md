@@ -40,6 +40,8 @@ return [
 ];
 ```
 
+IP addresses are matched against the direct connection address. Autologin ignores forwarding headers such as `X-Forwarded-For`, so a browser can't supply its own address. If Craft runs behind a reverse proxy, the direct connection address is normally the proxy. Don't whitelist that shared address, because every visitor passing through it would match.
+
 ### Basic Auth
 Return an array with the key as the username you wish to autologin, and the value a Basic HTTP Auth username.
 
