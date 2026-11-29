@@ -64,7 +64,8 @@ class Service extends Component
         $currentIp = $this->_getVisitorIp($request);
 
         // Only trust a username the web server has set. `getAuthUser()` decodes the request's own
-        // `Authorization` header and never checks the password.
+        // `Authorization` header and never checks the password. nginx also fills `REMOTE_USER` from that
+        // header when `auth_basic` is off, so this is only safe where the server enforces Basic Auth.
         $currentAuthUser = $_SERVER['REMOTE_USER'] ?? null;
 
         if (is_string($currentAuthUser) && $currentAuthUser !== '' && !empty($settings->basicAuth)) {

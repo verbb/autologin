@@ -61,7 +61,12 @@ A trusted proxy is an address listed in Craft's [`trustedHosts`](https://craftcm
 Don't whitelist a proxy's own address, because every visitor passing through it would match.
 
 ### Basic Auth
-Basic Auth usernames are read from the server-set `REMOTE_USER` value. Autologin doesn't read the browser's `Authorization` header and doesn't check a Basic Auth password itself. Configure your web server to require Basic Auth on every request that reaches Craft and to set `REMOTE_USER` only after a successful login, and make sure visitors can't reach the Craft origin without passing through it.
+Basic Auth usernames are read from the `REMOTE_USER` value your web server passes to PHP. Autologin doesn't check a Basic Auth password itself, so the web server that runs PHP must require Basic Auth on every request that reaches Craft. Some servers fill `REMOTE_USER` from the browser's own `Authorization` header when they aren't checking the password, so a mapping without server-enforced Basic Auth lets anyone sign in as the mapped user.
+
+- **Apache:** sets `REMOTE_USER` once its Basic Auth has checked the password.
+- **nginx:** the standard `fastcgi_params` file already includes `fastcgi_param REMOTE_USER $remote_user;`. Add it if your config doesn't include that file, and make sure `auth_basic` covers every location that passes requests to PHP.
+
+Basic Auth enforced only by a separate proxy or CDN in front of Craft isn't supported, because that username never reaches PHP. Make sure visitors can't reach the Craft server without passing through the server that enforces Basic Auth.
 
 ## Login by URL
 You can provide your users with a url that automatically logs them in. To set this up, you need a pair of username => password in the `urlKeys` setting.
