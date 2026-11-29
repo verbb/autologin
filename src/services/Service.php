@@ -60,9 +60,12 @@ class Service extends Component
         // Match against the direct connection address, because `getUserIP()` trusts headers such as
         // `Client-IP` and `X-Forwarded-For` that any visitor can send.
         $currentIp = $request->getRemoteIP();
-        $currentAuthUser = $request->getAuthUser();
 
-        if ($currentAuthUser && !empty($settings->basicAuth)) {
+        // Only trust a username the web server has set. `getAuthUser()` decodes the request's own
+        // `Authorization` header and never checks the password.
+        $currentAuthUser = $_SERVER['REMOTE_USER'] ?? null;
+
+        if (is_string($currentAuthUser) && $currentAuthUser !== '' && !empty($settings->basicAuth)) {
             foreach ($settings->basicAuth as $craftUsername => $authUsername) {
                 if ($currentAuthUser === $authUsername) {
                     return $this->_loginByUsername($craftUsername);

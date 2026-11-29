@@ -56,6 +56,9 @@ return [
 ### IP Whitelist
 IP addresses are matched against the direct connection address. Autologin ignores forwarding headers such as `X-Forwarded-For`, so a browser can't supply its own address. If Craft runs behind a reverse proxy, the direct connection address is normally the proxy. Don't whitelist that shared address, because every visitor passing through it would match.
 
+### Basic Auth
+Basic Auth usernames are read from the server-set `REMOTE_USER` value. Autologin doesn't read the browser's `Authorization` header and doesn't check a Basic Auth password itself. Configure your web server to require Basic Auth on every request that reaches Craft and to set `REMOTE_USER` only after a successful login, and make sure visitors can't reach the Craft origin without passing through it.
+
 ## Login by URL
 You can provide your users with a url that automatically logs them in. To set this up, you need a pair of username => password in the `urlKeys` setting.
 
