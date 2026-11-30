@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.3 - 2026-11-30
 
 ### Changed
 - IP whitelist mappings now only use `X-Forwarded-For` when the request comes from a trusted proxy. That’s an address in Craft’s `trustedHosts` setting, or a private network or loopback address while `trustedHosts` is left at its default. `Client-IP` and other IP headers are no longer read, and Craft’s `ipHeaders` setting is no longer used. Sites behind a public CDN such as Cloudflare should set `trustedHosts` to list every proxy between the visitor and Craft, including any load balancer behind the CDN (for example `['private', '173.245.48.0/20', ...]`). Listing only the CDN’s ranges can stop Craft detecting HTTPS.
