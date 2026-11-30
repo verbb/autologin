@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.2 - 2026-11-30
 
 ### Changed
 - IP whitelist mappings now match the direct connection address, and only read `X-Forwarded-For` when the connection comes from a proxy listed in Craft’s `trustedHosts` setting. Sites behind a reverse proxy, load balancer or CDN that leave `trustedHosts` at its default of `any` need to list their proxy’s addresses there, or have their web server restore the visitor address, for whitelisted visitors to keep being signed in.
